@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VARI MANUTENZIONI</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101c35;--blue:#2456d8;--bg:#f4f6fa;--text:#172033}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:25px 20px}
+.logo{font-size:12px;letter-spacing:3px;color:#a8c2ff;font-weight:700}
+header h1{font-size:25px;margin:9px 0 4px}
+header p{margin:0;color:#cbd5e7;font-size:14px}
+main{max-width:760px;margin:auto;padding:20px}
+.card{background:white;border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 5px 25px #14213d0a}
+h2{font-size:19px;margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 7px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #dce1ea;border-radius:10px;font-size:16px;background:white}
+textarea{min-height:110px;resize:vertical}
+button{border:0;border-radius:10px;padding:14px 17px;font-size:15px;font-weight:600;cursor:pointer}
+.primary{background:var(--blue);color:white;width:100%;margin-top:16px}
+.secondary{background:#edf1f8;color:var(--navy)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.notice{font-size:13px;color:#64748b;line-height:1.5}
+.hidden{display:none!important}
+.ticket{border:1px solid #e6eaf1;border-radius:12px;padding:15px;margin-top:12px}
+.ticket strong{display:block;margin-bottom:7px}
+.pill{display:inline-block;background:#edf2ff;color:#2456d8;border-radius:20px;padding:5px 9px;font-size:12px}
+footer{text-align:center;color:#8a94a6;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">VARI SOLUZIONI</div>
+ <h1>VARI MANUTENZIONI</h1>
+ <p>Portale clienti · Richieste e gestione interventi</p>
+</header>
+
+<main>
+<section class="card" id="auth">
+ <h2>Area clienti</h2>
+ <p class="notice">Accedi con le credenziali autorizzate.</p>
+ <label>Email</label>
+ <input id="email" type="email" autocomplete="email" placeholder="nome@azienda.it">
+ <label>Password</label>
+ <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+ <div class="actions">
+  <button class="primary" onclick="login()">Accedi</button>
+ </div>
+ <p class="notice">Gli account clienti dovranno essere abilitati dall'amministratore.</p>
+ <p id="authMsg" class="notice"></p>
+</section>
+
+<section class="hidden" id="portal">
+ <div class="card">
+  <div class="actions" style="justify-content:space-between;align-items:center">
+   <h2 style="margin:0">Area riservata</h2>
+   <button class="secondary" onclick="logout()">Esci</button>
+  </div>
+  <p id="welcome" class="notice"></p>
+ </div>
+
+ <div class="card">
+  <h2>Nuova richiesta</h2>
+  <form id="requestForm">
+   <label>Nome referente</label>
+   <input id="contact" required maxlength="100" placeholder="Nome e cognome">
+
+   <label>Sede / punto vendita</label>
+   <select id="site" required>
+    <option value="">Seleziona la sede</option>
+   </select>
+
+   <label>Categoria intervento</label>
+   <select id="category" required>
+    <option value="">Seleziona</option>
+    <option>Manutenzione elettrica</option>
+    <option>Manutenzione idraulica</option>
+    <option>Climatizzazione / refrigerazione</option>
+    <option>Serrande / porte automatiche</option>
+    <option>Edile / infiltrazioni</option>
+    <option>Illuminazione</option>
+    <option>Altro</option>
+   </select>
+
+   <label>Priorità</label>
+   <select id="priority">
+    <option>Ordinaria</option>
+    <option>Urgente</option>
+    <option>Emergenza</option>
+   </select>
+
+   <label>Descrizione del problema</label>
+   <textarea id="description" required maxlength="3000" placeholder="Descrivi il guasto e le verifiche già effettuate"></textarea>
+
+   <button class="primary" type="submit">Invia richiesta</button>
+   <p id="formMsg" class="notice"></p>
+  </form>
+ </div>
+
+ <div class="card">
+  <h2>Le mie richieste</h2>
+  <button class="secondary" onclick="loadRequests()">Aggiorna elenco</button>
+  <div id="requests"></div>
+ </div>
+</section>
+</main>
+<footer>VARI MANUTENZIONI · Portale clienti riservato</footer>
+
+<script>
+// INSERIRE I DATI DEL PROGETTO SUPABASE
+const SUPABASE_URL = "INSERISCI_URL_SUPABASE";
+const SUPABASE_ANON_KEY = "INSERISCI_CHIAVE_ANON";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const sites = [
+"Via del Ponte di Piscina Cupa, 121",
+"Piazza Pio XI, 20",
+"Via A. Bergamini, 85-87-89",
+"Via A. Mantegna, 11",
+"Via Pollio, 50",
+"Via Anagni, 61",
+"Via Anastasio II, 344-346",
+"Via Asmara, 50/A",
+"Via Alimena, 104",
+"Via Alimena, 111",
+"Via Biagio Petrocelli, 240",
+"Via Caffaro, 127/133",
+"Via Casilina, km 19.600",
+"Via Circonvallazione Appia, 43",
+"Via Circonvallazione Cornelia, 56",
+"Via Conca d’Oro, 372",
+"Via dei Colli Portuensi, 527",
+"Via dei Sampieri, 92",
+"Via del Fosso del Torrino, 4/10",
+"Via della Bufalotta, 545",
+"Via della Giustiniana, 271",
+"Via della Marsica, 15",
+"Via della Pineta Sacchetti, 69/B",
+"Via Isole del Capo Verde, 157-161",
+"Via dello Statuto, 23",
+"Via di Acquafredda, 174",
+"Via di Donna Olimpia, 57",
+"Via di Pietralata, 517A",
+"Via di Torre Spaccata, 120",
+"Via di Torresina",
+"Viale Franco Angeli, 8",
+"Via Fonteiana, 59",
+"Viale Marconi, 21",
+"Via Luce D’Eramo, 59",
+"Via Luigi Luciani, 12-20",
+"Via Lungotevere degli Inventori, 118",
+"Via Marcantonio Colonna, 62",
+"Viale Furio Camillo, 91",
+"Via Marino Laziale, 1/B",
+"Via Platani",
+"Via Ranuccio Bianchi Bandinelli, 13",
+"Via Renzo da Ceri, 130",
+"Via Salaria, 741",
+"Via San Leo, 9",
+"Via Selva Candida, angolo Via C. Calò",
+"Via Tiburtina, 1103",
+"Via Tiburtina, 522",
+"Via Zara, 24"
+];
+
+const siteSelect = document.getElementById("site");
+sites.forEach(address=>{
+ const option=document.createElement("option");
+ option.value=address;
+ option.textContent=address;
+ siteSelect.appendChild(option);
+});
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("authMsg");
+ msg.textContent="Accesso in corso...";
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent=error.message;return;}
+ showPortal(data.user);
+}
+
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById("portal").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
+}
+
+function showPortal(user){
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("portal").classList.remove("hidden");
+ document.getElementById("welcome").textContent="Accesso effettuato: "+user.email;
+ loadRequests();
+}
+
+document.getElementById("requestForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const msg=document.getElementById("formMsg");
+ msg.textContent="Invio in corso...";
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){msg.textContent="Sessione scaduta. Accedi nuovamente.";return;}
+ const payload={
+  user_id:user.id,
+  contact_name:document.getElementById("contact").value.trim(),
+  site_address:siteSelect.value,
+  category:document.getElementById("category").value,
+  priority:document.getElementById("priority").value,
+  description:document.getElementById("description").value.trim(),
+  status:"Ricevuta"
+ };
+ const {error}=await db.from("service_requests").insert(payload);
+ if(error){msg.textContent="Errore: "+error.message;return;}
+ msg.textContent="Richiesta inviata correttamente.";
+ e.target.reset();
+ loadRequests();
+});
+
+async function loadRequests(){
+ const box=document.getElementById("requests");
+ box.textContent="Caricamento...";
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){box.textContent="Accedi per visualizzare le richieste.";return;}
+ const {data,error}=await db.from("service_requests")
+  .select("id,site_address,category,priority,description,status,created_at")
+  .order("created_at",{ascending:false});
+ if(error){box.textContent="Impossibile caricare le richieste: "+error.message;return;}
+ box.replaceChildren();
+ if(!data.length){box.textContent="Non hai ancora richieste.";return;}
+ data.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="ticket";
+  const title=document.createElement("strong");
+  title.textContent=item.site_address;
+  const badge=document.createElement("span");
+  badge.className="pill";
+  badge.textContent=item.status;
+  const detail=document.createElement("p");
+  detail.textContent=item.category+" · "+item.priority;
+  const desc=document.createElement("p");
+  desc.textContent=item.description;
+  const date=document.createElement("small");
+  date.textContent=new Date(item.created_at).toLocaleString("it-IT");
+  card.append(title,badge,detail,desc,date);
+  box.appendChild(card);
+ });
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session)showPortal(data.session.user);
+});
+</script>
+</body>
+</html>
