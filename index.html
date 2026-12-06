@@ -4,79 +4,187 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b12">
 <title>VARI MANUTENZIONI</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--navy:#101c35;--blue:#2456d8;--bg:#f4f6fa;--text:#172033}
+:root{
+ --bg:#080b12;
+ --surface:#111722;
+ --surface2:#171f2c;
+ --green:#65ff00;
+ --white:#f7f9fc;
+ --muted:#9aa7ba;
+ --border:#263142;
+ --danger:#ff6464;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
-header{background:var(--navy);color:white;padding:25px 20px}
-.logo{font-size:12px;letter-spacing:3px;color:#a8c2ff;font-weight:700}
-header h1{font-size:25px;margin:9px 0 4px}
-header p{margin:0;color:#cbd5e7;font-size:14px}
-main{max-width:760px;margin:auto;padding:20px}
-.card{background:white;border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 5px 25px #14213d0a}
-h2{font-size:19px;margin:0 0 18px}
-label{display:block;font-size:13px;font-weight:600;margin:14px 0 7px}
-input,select,textarea{width:100%;padding:13px;border:1px solid #dce1ea;border-radius:10px;font-size:16px;background:white}
-textarea{min-height:110px;resize:vertical}
-button{border:0;border-radius:10px;padding:14px 17px;font-size:15px;font-weight:600;cursor:pointer}
-.primary{background:var(--blue);color:white;width:100%;margin-top:16px}
-.secondary{background:#edf1f8;color:var(--navy)}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-.notice{font-size:13px;color:#64748b;line-height:1.5}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--white);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header{
+ padding:28px 22px 35px;
+ background:linear-gradient(145deg,#111827,#05070c);
+ border-bottom:1px solid var(--border);
+}
+.header-inner,main,footer{max-width:850px;margin:auto}
+.brand{
+ display:flex;align-items:center;gap:13px;
+}
+.brand-mark{
+ width:48px;height:48px;border:2px solid var(--green);
+ border-radius:50%;display:grid;place-items:center;
+ color:var(--green);font-weight:900;font-size:23px;
+}
+.brand small{
+ display:block;color:var(--green);
+ letter-spacing:3px;font-size:10px;font-weight:800;
+}
+.brand strong{font-size:16px;letter-spacing:1px}
+.hero{margin-top:30px}
+.hero .eyebrow{
+ color:var(--green);font-size:11px;letter-spacing:3px;
+ font-weight:800;text-transform:uppercase;
+}
+.hero h1{font-size:clamp(27px,6vw,42px);margin:10px 0}
+.hero p{color:var(--muted);line-height:1.6;margin:0}
+main{padding:24px 16px}
+.card{
+ background:var(--surface);
+ border:1px solid var(--border);
+ border-radius:20px;padding:22px;margin-bottom:18px;
+ box-shadow:0 12px 35px #0002;
+}
+.card h2{font-size:19px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:13px;line-height:1.6}
+label{
+ display:block;margin:18px 0 8px;
+ font-size:13px;font-weight:700;color:#dce4ef;
+}
+input,select,textarea{
+ width:100%;padding:14px;
+ background:#0b1018;color:white;
+ border:1px solid #303c4d;border-radius:12px;
+ font-size:16px;outline:none;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--green);box-shadow:0 0 0 3px #65ff0018;
+}
+textarea{min-height:130px;resize:vertical}
+button{
+ border:0;border-radius:12px;padding:14px 18px;
+ font-weight:800;font-size:14px;cursor:pointer;
+}
+.primary{
+ background:var(--green);color:#071000;width:100%;
+ margin-top:20px;
+}
+.primary:disabled{opacity:.55}
+.secondary{
+ background:#202a38;color:white;border:1px solid #354154;
+}
+.logout{font-size:12px;padding:10px 13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hidden{display:none!important}
-.ticket{border:1px solid #e6eaf1;border-radius:12px;padding:15px;margin-top:12px}
-.ticket strong{display:block;margin-bottom:7px}
-.pill{display:inline-block;background:#edf2ff;color:#2456d8;border-radius:20px;padding:5px 9px;font-size:12px}
-footer{text-align:center;color:#8a94a6;padding:25px;font-size:12px}
+.message{font-size:13px;line-height:1.6;margin-top:12px;color:var(--muted)}
+.message.error{color:var(--danger)}
+.message.success{color:var(--green)}
+.store{
+ margin-top:17px;padding:15px;border-radius:13px;
+ background:#0b1018;border:1px solid var(--border);
+}
+.store-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.store-name{font-weight:800;margin-top:6px}
+.store-address{font-size:13px;color:var(--muted);margin-top:5px}
+.ticket{
+ background:#0b1018;border:1px solid var(--border);
+ border-radius:14px;padding:16px;margin-top:12px;
+}
+.ticket-title{font-weight:800;margin-bottom:8px}
+.badge{
+ display:inline-block;padding:6px 10px;border-radius:30px;
+ background:#1b2b13;color:var(--green);font-size:11px;font-weight:800;
+}
+.ticket p{font-size:13px;color:#c4cedc;line-height:1.6;white-space:pre-wrap}
+.ticket small{color:var(--muted)}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+footer{text-align:center;padding:25px;color:#687487;font-size:11px;letter-spacing:.5px}
 </style>
 </head>
+
 <body>
 <header>
- <div class="logo">VARI SOLUZIONI</div>
- <h1>VARI MANUTENZIONI</h1>
- <p>Portale clienti · Richieste e gestione interventi</p>
+ <div class="header-inner">
+  <div class="brand">
+   <div class="brand-mark">VS</div>
+   <div>
+    <small>VARI</small>
+    <strong>SOLUZIONI</strong>
+   </div>
+  </div>
+  <div class="hero">
+   <div class="eyebrow">Customer service</div>
+   <h1>VARI MANUTENZIONI</h1>
+   <p>Il portale dedicato alla segnalazione e al monitoraggio
+   degli interventi di manutenzione.</p>
+  </div>
+ </div>
 </header>
 
 <main>
 <section class="card" id="auth">
- <h2>Area clienti</h2>
- <p class="notice">Accedi con le credenziali autorizzate.</p>
- <label>Email</label>
- <input id="email" type="email" autocomplete="email" placeholder="nome@azienda.it">
- <label>Password</label>
- <input id="password" type="password" autocomplete="current-password" placeholder="Password">
- <div class="actions">
-  <button class="primary" onclick="login()">Accedi</button>
- </div>
- <p class="notice">Gli account clienti dovranno essere abilitati dall'amministratore.</p>
- <p id="authMsg" class="notice"></p>
+ <h2>Area riservata</h2>
+ <p class="sub">Accedi con le credenziali assegnate alla tua sede.</p>
+
+ <form id="loginForm">
+  <label for="email">Email aziendale</label>
+  <input id="email" type="email" autocomplete="username"
+   placeholder="nome@azienda.it" required>
+
+  <label for="password">Password</label>
+  <input id="password" type="password"
+   autocomplete="current-password" placeholder="Password" required>
+
+  <button class="primary" id="loginBtn">Accedi al portale</button>
+  <div id="authMsg" class="message" role="status"></div>
+ </form>
 </section>
 
-<section class="hidden" id="portal">
+<section id="portal" class="hidden">
  <div class="card">
-  <div class="actions" style="justify-content:space-between;align-items:center">
-   <h2 style="margin:0">Area riservata</h2>
-   <button class="secondary" onclick="logout()">Esci</button>
+  <div class="row">
+   <div>
+    <h2>Dashboard</h2>
+    <p class="sub">Area operativa della tua sede</p>
+   </div>
+   <button class="secondary logout" id="logoutBtn">Esci</button>
   </div>
-  <p id="welcome" class="notice"></p>
+
+  <div class="store">
+   <div class="store-label">Sede associata all'account</div>
+   <div class="store-name" id="storeName">Caricamento...</div>
+   <div class="store-address" id="storeAddress"></div>
+  </div>
  </div>
 
  <div class="card">
-  <h2>Nuova richiesta</h2>
+  <h2>Apri una segnalazione</h2>
+  <p class="sub">Descrivi il problema. La richiesta verrà registrata
+  e resa disponibile al team di manutenzione.</p>
+
   <form id="requestForm">
-   <label>Nome referente</label>
-   <input id="contact" required maxlength="100" placeholder="Nome e cognome">
+   <label for="contact">Nome referente</label>
+   <input id="contact" maxlength="100" required
+    placeholder="Nome e cognome">
 
-   <label>Sede / punto vendita</label>
-   <select id="site" required>
-    <option value="">Seleziona la sede</option>
-   </select>
-
-   <label>Categoria intervento</label>
+   <label for="category">Categoria</label>
    <select id="category" required>
-    <option value="">Seleziona</option>
+    <option value="">Seleziona categoria</option>
     <option>Manutenzione elettrica</option>
     <option>Manutenzione idraulica</option>
     <option>Climatizzazione / refrigerazione</option>
@@ -86,173 +194,253 @@ footer{text-align:center;color:#8a94a6;padding:25px;font-size:12px}
     <option>Altro</option>
    </select>
 
-   <label>Priorità</label>
-   <select id="priority">
+   <label for="priority">Priorità</label>
+   <select id="priority" required>
     <option>Ordinaria</option>
     <option>Urgente</option>
     <option>Emergenza</option>
    </select>
 
-   <label>Descrizione del problema</label>
-   <textarea id="description" required maxlength="3000" placeholder="Descrivi il guasto e le verifiche già effettuate"></textarea>
+   <label for="description">Descrizione del problema</label>
+   <textarea id="description" maxlength="3000" required
+    placeholder="Indica il guasto, la posizione e le informazioni utili..."></textarea>
 
-   <button class="primary" type="submit">Invia richiesta</button>
-   <p id="formMsg" class="notice"></p>
+   <button class="primary" id="submitBtn">Invia segnalazione</button>
+   <div id="formMsg" class="message" role="status"></div>
   </form>
  </div>
 
  <div class="card">
-  <h2>Le mie richieste</h2>
-  <button class="secondary" onclick="loadRequests()">Aggiorna elenco</button>
-  <div id="requests"></div>
+  <div class="row">
+   <div>
+    <h2>Le tue segnalazioni</h2>
+    <p class="sub">Consulta lo stato delle richieste inviate.</p>
+   </div>
+   <button class="secondary logout" id="refreshBtn">Aggiorna</button>
+  </div>
+  <div id="requests"><div class="empty">Caricamento richieste...</div></div>
  </div>
 </section>
 </main>
-<footer>VARI MANUTENZIONI · Portale clienti riservato</footer>
+
+<footer>
+ VARI SOLUZIONI · PORTALE CLIENTI RISERVATO
+</footer>
 
 <script>
-// INSERIRE I DATI DEL PROGETTO SUPABASE
-const SUPABASE_URL = "https://abcdefgh.supabase.co";
+const SUPABASE_URL = "https://gvoreomdddknnefdgfjq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_cwxBUJltD3UDtxTObmzRQQ_aUJ2QDu2";
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
-const sites = [
-"Via del Ponte di Piscina Cupa, 121",
-"Piazza Pio XI, 20",
-"Via A. Bergamini, 85-87-89",
-"Via A. Mantegna, 11",
-"Via Pollio, 50",
-"Via Anagni, 61",
-"Via Anastasio II, 344-346",
-"Via Asmara, 50/A",
-"Via Alimena, 104",
-"Via Alimena, 111",
-"Via Biagio Petrocelli, 240",
-"Via Caffaro, 127/133",
-"Via Casilina, km 19.600",
-"Via Circonvallazione Appia, 43",
-"Via Circonvallazione Cornelia, 56",
-"Via Conca d’Oro, 372",
-"Via dei Colli Portuensi, 527",
-"Via dei Sampieri, 92",
-"Via del Fosso del Torrino, 4/10",
-"Via della Bufalotta, 545",
-"Via della Giustiniana, 271",
-"Via della Marsica, 15",
-"Via della Pineta Sacchetti, 69/B",
-"Via Isole del Capo Verde, 157-161",
-"Via dello Statuto, 23",
-"Via di Acquafredda, 174",
-"Via di Donna Olimpia, 57",
-"Via di Pietralata, 517A",
-"Via di Torre Spaccata, 120",
-"Via di Torresina",
-"Viale Franco Angeli, 8",
-"Via Fonteiana, 59",
-"Viale Marconi, 21",
-"Via Luce D’Eramo, 59",
-"Via Luigi Luciani, 12-20",
-"Via Lungotevere degli Inventori, 118",
-"Via Marcantonio Colonna, 62",
-"Viale Furio Camillo, 91",
-"Via Marino Laziale, 1/B",
-"Via Platani",
-"Via Ranuccio Bianchi Bandinelli, 13",
-"Via Renzo da Ceri, 130",
-"Via Salaria, 741",
-"Via San Leo, 9",
-"Via Selva Candida, angolo Via C. Calò",
-"Via Tiburtina, 1103",
-"Via Tiburtina, 522",
-"Via Zara, 24"
-];
+let currentUser = null;
+let storeId = null;
+let storeInfo = null;
 
-const siteSelect = document.getElementById("site");
-sites.forEach(address=>{
- const option=document.createElement("option");
- option.value=address;
- option.textContent=address;
- siteSelect.appendChild(option);
-});
+const $ = id => document.getElementById(id);
+
+function message(id,text,type=""){
+ const el=$(id);
+ el.textContent=text;
+ el.className="message "+type;
+}
+
+function setBusy(button,busy,text){
+ button.disabled=busy;
+ if(busy){
+  button.dataset.oldText=button.textContent;
+  button.textContent=text;
+ }else{
+  button.textContent=button.dataset.oldText||text;
+ }
+}
 
 async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("authMsg");
- msg.textContent="Accesso in corso...";
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ const btn=$("loginBtn");
+
+ setBusy(btn,true,"Accesso...");
+ message("authMsg","Verifica delle credenziali...");
+
  const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent=error.message;return;}
- showPortal(data.user);
+
+ if(error){
+  message("authMsg","Accesso non riuscito. Controlla email e password.","error");
+  setBusy(btn,false,"Accedi al portale");
+  return;
+ }
+
+ currentUser=data.user;
+ await initializePortal();
+ setBusy(btn,false,"Accedi al portale");
+}
+
+$("loginForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ login();
+});
+
+async function initializePortal(){
+ $("auth").classList.add("hidden");
+ $("portal").classList.remove("hidden");
+ $("storeName").textContent="Verifica associazione...";
+ $("storeAddress").textContent="";
+ $("requests").innerHTML='<div class="empty">Caricamento...</div>';
+
+ // L'account viene associato alla sede tramite la tabella autorizzativa.
+ const {data:mapping,error:mappingError}=await db
+  .from("account_punti_vendita")
+  .select("punto_vendita_id")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
+ if(mappingError||!mapping){
+  $("storeName").textContent="Account non associato";
+  $("storeAddress").textContent="Contatta l'amministratore per abilitare la sede.";
+  $("requestForm").classList.add("hidden");
+  $("requests").innerHTML='<div class="empty">Associazione sede non disponibile.</div>';
+  return;
+ }
+
+ storeId=mapping.punto_vendita_id;
+
+ const {data:store,error:storeError}=await db
+  .from("punti_vendita")
+  .select("id,nome,indirizzo")
+  .eq("id",storeId)
+  .maybeSingle();
+
+ if(storeError||!store){
+  $("storeName").textContent="Sede non disponibile";
+  $("storeAddress").textContent="";
+  $("requestForm").classList.add("hidden");
+  return;
+ }
+
+ storeInfo=store;
+ $("storeName").textContent=store.nome||"Punto vendita";
+ $("storeAddress").textContent=store.indirizzo||"";
+ $("requestForm").classList.remove("hidden");
+
+ await loadRequests();
 }
 
 async function logout(){
  await db.auth.signOut();
- document.getElementById("portal").classList.add("hidden");
- document.getElementById("auth").classList.remove("hidden");
+ currentUser=null;
+ storeId=null;
+ storeInfo=null;
+ $("portal").classList.add("hidden");
+ $("auth").classList.remove("hidden");
+ $("requestForm").classList.remove("hidden");
+ $("loginForm").reset();
+ message("authMsg","");
 }
 
-function showPortal(user){
- document.getElementById("auth").classList.add("hidden");
- document.getElementById("portal").classList.remove("hidden");
- document.getElementById("welcome").textContent="Accesso effettuato: "+user.email;
- loadRequests();
-}
+$("logoutBtn").addEventListener("click",logout);
 
-document.getElementById("requestForm").addEventListener("submit",async e=>{
+$("requestForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const msg=document.getElementById("formMsg");
- msg.textContent="Invio in corso...";
- const {data:{user}}=await db.auth.getUser();
- if(!user){msg.textContent="Sessione scaduta. Accedi nuovamente.";return;}
+
+ if(!currentUser||!storeId){
+  message("formMsg","Sessione o sede non valida. Effettua nuovamente l'accesso.","error");
+  return;
+ }
+
+ const btn=$("submitBtn");
+ setBusy(btn,true,"Invio in corso...");
+ message("formMsg","Registrazione della segnalazione...");
+
+ const contact=$("contact").value.trim();
+ const description=$("description").value.trim();
+
+ // Lo schema DB corrente non contiene contact_name.
+ // Il referente viene incluso nel testo della descrizione.
  const payload={
-  user_id:user.id,
-  contact_name:document.getElementById("contact").value.trim(),
-  site_address:siteSelect.value,
-  category:document.getElementById("category").value,
-  priority:document.getElementById("priority").value,
-  description:document.getElementById("description").value.trim(),
-  status:"Ricevuta"
+  punto_vendita_id:storeId,
+  categoria:$("category").value,
+  priorita:$("priority").value,
+  descrizione:"Referente: "+contact+"\n\n"+description,
+  stato:"Ricevuta"
  };
- const {error}=await db.from("service_requests").insert(payload);
- if(error){msg.textContent="Errore: "+error.message;return;}
- msg.textContent="Richiesta inviata correttamente.";
- e.target.reset();
- loadRequests();
+
+ const {error}=await db.from("richieste_clienti").insert(payload);
+
+ if(error){
+  message("formMsg","Non è stato possibile inviare la richiesta. "+error.message,"error");
+  setBusy(btn,false,"Invia segnalazione");
+  return;
+ }
+
+ message("formMsg","Segnalazione inviata correttamente.","success");
+ $("requestForm").reset();
+ await loadRequests();
+ setBusy(btn,false,"Invia segnalazione");
 });
 
 async function loadRequests(){
- const box=document.getElementById("requests");
- box.textContent="Caricamento...";
- const {data:{user}}=await db.auth.getUser();
- if(!user){box.textContent="Accedi per visualizzare le richieste.";return;}
- const {data,error}=await db.from("service_requests")
-  .select("id,site_address,category,priority,description,status,created_at")
+ const box=$("requests");
+ box.innerHTML='<div class="empty">Caricamento richieste...</div>';
+
+ if(!currentUser||!storeId){
+  box.innerHTML='<div class="empty">Accedi per visualizzare le richieste.</div>';
+  return;
+ }
+
+ // RLS Supabase deve limitare i risultati alla sede autorizzata.
+ const {data,error}=await db
+  .from("richieste_clienti")
+  .select("id,categoria,priorita,descrizione,stato,created_at")
+  .eq("punto_vendita_id",storeId)
   .order("created_at",{ascending:false});
- if(error){box.textContent="Impossibile caricare le richieste: "+error.message;return;}
+
+ if(error){
+  box.innerHTML='<div class="empty">Errore nel caricamento delle richieste.</div>';
+  return;
+ }
+
  box.replaceChildren();
- if(!data.length){box.textContent="Non hai ancora richieste.";return;}
+
+ if(!data||data.length===0){
+  box.innerHTML='<div class="empty">Non hai ancora inviato segnalazioni.</div>';
+  return;
+ }
+
  data.forEach(item=>{
-  const card=document.createElement("div");
+  const card=document.createElement("article");
   card.className="ticket";
-  const title=document.createElement("strong");
-  title.textContent=item.site_address;
+
+  const title=document.createElement("div");
+  title.className="ticket-title";
+  title.textContent=item.categoria;
+
   const badge=document.createElement("span");
-  badge.className="pill";
-  badge.textContent=item.status;
-  const detail=document.createElement("p");
-  detail.textContent=item.category+" · "+item.priority;
+  badge.className="badge";
+  badge.textContent=item.stato||"Ricevuta";
+
+  const meta=document.createElement("p");
+  meta.textContent="Priorità: "+(item.priorita||"Ordinaria");
+
   const desc=document.createElement("p");
-  desc.textContent=item.description;
+  desc.textContent=item.descrizione;
+
   const date=document.createElement("small");
-  date.textContent=new Date(item.created_at).toLocaleString("it-IT");
-  card.append(title,badge,detail,desc,date);
+  date.textContent=item.created_at
+   ? new Date(item.created_at).toLocaleString("it-IT")
+   : "";
+
+  card.append(title,badge,meta,desc,date);
   box.appendChild(card);
  });
 }
 
-db.auth.getSession().then(({data})=>{
- if(data.session)showPortal(data.session.user);
+$("refreshBtn").addEventListener("click",loadRequests);
+
+db.auth.getSession().then(async({data,error})=>{
+ if(error||!data.session)return;
+ currentUser=data.session.user;
+ await initializePortal();
 });
 </script>
 </body>
